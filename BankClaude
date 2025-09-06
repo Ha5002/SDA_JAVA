@@ -1,0 +1,416 @@
+// // BankSystem.java
+// // Complete Account Management System in one file
+// // Written with OOP principles: Inheritance, Abstraction, Encapsulation, Polymorphism
+
+// import java.time.LocalDateTime;           // For Scanner, ArrayList
+// import java.util.*; // For Date & Time
+
+// // ====================== Abstract Account Class ======================
+// abstract class Account {
+//     protected String accountNumber;
+//     protected double balance;
+//     protected LocalDateTime dateCreated;
+//     protected ArrayList<String> transactionHistory; // store all transactions
+
+//     // Constructor
+//     public Account(String accountNumber, double initialBalance) {
+//         this.accountNumber = accountNumber;
+//         this.balance = initialBalance;
+//         this.dateCreated = LocalDateTime.now();
+//         this.transactionHistory = new ArrayList<>();
+//         addTransaction("Account created with balance: " + initialBalance);
+//     }
+
+//     // Check balance
+//     public void checkBalance() {
+//         System.out.println("Account No: " + accountNumber + " | Balance: " + balance);
+//     }
+
+//     // Deposit
+//     public void makeDeposit(double amount) {
+//         if (amount > 0) {
+//             balance += amount;
+//             addTransaction("Deposited: " + amount + " | Balance: " + balance);
+//         } else {
+//             System.out.println("Invalid deposit amount!");
+//         }
+//     }
+
+//     // Abstract → must be defined in child classes
+//     public abstract void makeWithdrawal(double amount);
+
+//     // Transfer money between accounts
+//     public void transferAmount(Account receiver, double amount) {
+//         if (amount > 0 && this.balance >= amount) {
+//             this.balance -= amount;
+//             receiver.balance += amount;
+//             addTransaction("Transferred: " + amount + " to " + receiver.accountNumber);
+//             receiver.addTransaction("Received: " + amount + " from " + this.accountNumber);
+//         } else {
+//             System.out.println("Transfer failed: Insufficient funds!");
+//         }
+//     }
+
+//     // Print statement
+//     public void printStatement() {
+//         System.out.println("\n--- Statement for Account: " + accountNumber + " ---");
+//         for (String t : transactionHistory) {
+//             System.out.println(t);
+//         }
+//         System.out.println("-----------------------------------");
+//     }
+
+//     // Add transaction to history
+//     protected void addTransaction(String details) {
+//         String record = LocalDateTime.now() + " | " + details;
+//         transactionHistory.add(record);
+//     }
+
+//     // Default zakat = 0 (overridden in SavingsAccount)
+//     public double calculateZakat() {
+//         return 0.0;
+//     }
+
+//     // Default (overridden in children)
+//     public void displayAllDeductions() {
+//         System.out.println("No deductions for this account.");
+//     }
+// }
+
+// // ====================== Savings Account ======================
+// class SavingsAccount extends Account {
+//     private static double interestRate = 5.0; // shared across all savings accounts
+
+//     public SavingsAccount(String accountNumber, double initialBalance) {
+//         super(accountNumber, initialBalance);
+//     }
+
+//     // Savings cannot overdraft
+//     @Override
+//     public void makeWithdrawal(double amount) {
+//         if (amount > 0 && amount <= balance) {
+//             balance -= amount;
+//             addTransaction("Withdrawn: " + amount + " | Balance: " + balance);
+//         } else {
+//             System.out.println("Withdrawal failed! Insufficient balance.");
+//         }
+//     }
+
+//     // Zakat applies if balance >= 20,000
+//     @Override
+//     public double calculateZakat() {
+//         if (balance >= 20000) {
+//             double zakat = (balance * 2.5) / 100;
+//             addTransaction("Zakat Deducted: " + zakat);
+//             balance -= zakat;
+//             return zakat;
+//         }
+//         return 0.0;
+//     }
+
+//     // Interest calculation
+//     public double calculateInterest() {
+//         double interest = (balance * interestRate) / 100;
+//         addTransaction("Interest Added: " + interest);
+//         balance += interest;
+//         return interest;
+//     }
+
+//     // Admin can set interest rate
+//     public static void setInterestRate(double rate) {
+//         interestRate = rate;
+//     }
+
+//     @Override
+//     public void displayAllDeductions() {
+//         double zakat = calculateZakat();
+//         if (zakat > 0) {
+//             System.out.println("Zakat Deducted: " + zakat);
+//         } else {
+//             System.out.println("No Zakat applied.");
+//         }
+//     }
+// }
+
+// // ====================== Checking Account ======================
+// class CheckingAccount extends Account {
+//     private int freeTransactions = 2;
+//     private int transactionCount = 0;
+//     private double totalFees = 0.0;
+
+//     public CheckingAccount(String accountNumber, double initialBalance) {
+//         super(accountNumber, initialBalance);
+//     }
+
+//     // Overdraft allowed up to -5000
+//     @Override
+//     public void makeWithdrawal(double amount) {
+//         if (amount > 0 && (balance - amount >= -5000)) {
+//             balance -= amount;
+//             transactionCount++;
+//             applyTransactionFee();
+//             addTransaction("Withdrawn: " + amount + " | Balance: " + balance);
+//         } else {
+//             System.out.println("Withdrawal failed! Overdraft limit exceeded.");
+//         }
+//     }
+
+//     // Override deposit (to apply fees)
+//     @Override
+//     public void makeDeposit(double amount) {
+//         if (amount > 0) {
+//             balance += amount;
+//             transactionCount++;
+//             applyTransactionFee();
+//             addTransaction("Deposited: " + amount + " | Balance: " + balance);
+//         } else {
+//             System.out.println("Invalid deposit amount!");
+//         }
+//     }
+
+//     // Apply fee after 2 free transactions
+//     private void applyTransactionFee() {
+//         if (transactionCount > freeTransactions) {
+//             balance -= 10;
+//             totalFees += 10;
+//             addTransaction("Transaction fee applied: 10 | Balance: " + balance);
+//         }
+//     }
+
+//     @Override
+//     public void displayAllDeductions() {
+//         System.out.println("Total Transaction Fees Deducted: " + totalFees);
+//     }
+// }
+
+// // ====================== Customer ======================
+// class Customer {
+//     private String name;
+//     private String address;
+//     private String phone;
+//     private String accountNumber;
+//     private SavingsAccount savingsAccount;
+//     private CheckingAccount checkingAccount;
+
+//     public Customer(String name, String address, String phone, String accountNumber) {
+//         this.name = name;
+//         this.address = address;
+//         this.phone = phone;
+//         this.accountNumber = accountNumber;
+//     }
+
+//     // Only 1 savings allowed
+//     public void openSavingsAccount(double initialBalance) {
+//         if (savingsAccount == null) {
+//             savingsAccount = new SavingsAccount(accountNumber + "-S", initialBalance);
+//             System.out.println("Savings Account created successfully!");
+//         } else {
+//             System.out.println("Customer already has a savings account.");
+//         }
+//     }
+
+//     // Only 1 checking allowed
+//     public void openCheckingAccount(double initialBalance) {
+//         if (checkingAccount == null) {
+//             checkingAccount = new CheckingAccount(accountNumber + "-C", initialBalance);
+//             System.out.println("Checking Account created successfully!");
+//         } else {
+//             System.out.println("Customer already has a checking account.");
+//         }
+//     }
+
+//     // Getters
+//     public String getAccountNumber() { return accountNumber; }
+//     public SavingsAccount getSavingsAccount() { return savingsAccount; }
+//     public CheckingAccount getCheckingAccount() { return checkingAccount; }
+
+//     public void displayCustomerInfo() {
+//         System.out.println("\n--- Customer Info ---");
+//         System.out.println("Name: " + name);
+//         System.out.println("Address: " + address);
+//         System.out.println("Phone: " + phone);
+//         System.out.println("Account Number: " + accountNumber);
+//     }
+// }
+
+// // ====================== BankSystem (Main Class) ======================
+// public class BankSystem {
+//     private static Scanner sc = new Scanner(System.in);
+//     private static ArrayList<Customer> customers = new ArrayList<>();
+
+//     public static void main(String[] args) {
+//         while (true) {
+//             System.out.println("\n===== Bank Management System =====");
+//             System.out.println("1. Open New Customer Account");
+//             System.out.println("2. Login to Customer Account");
+//             System.out.println("3. Set Savings Interest Rate");
+//             System.out.println("4. Display All Customers & Accounts");
+//             System.out.println("5. Exit");
+//             System.out.print("Enter choice: ");
+//             int choice = sc.nextInt();
+//             sc.nextLine(); // consume newline
+
+//             switch (choice) {
+//                 case 1: openNewCustomer(); break;
+//                 case 2: loginMenu(); break;
+//                 case 3: setInterestRate(); break;
+//                 case 4: displayAllCustomers(); break;
+//                 case 5: System.out.println("Exiting..."); return;
+//                 default: System.out.println("Invalid choice! Try again.");
+//             }
+//         }
+//     }
+
+//     // ========== ADMIN FUNCTIONS ==========
+
+//     private static void openNewCustomer() {
+//         System.out.print("Enter Name: ");
+//         String name = sc.nextLine();
+//         System.out.print("Enter Address: ");
+//         String address = sc.nextLine();
+//         System.out.print("Enter Phone: ");
+//         String phone = sc.nextLine();
+//         System.out.print("Enter Unique Account Number: ");
+//         String accNo = sc.nextLine();
+
+//         Customer c = new Customer(name, address, phone, accNo);
+//         customers.add(c);
+//         System.out.println("Customer created successfully!");
+//     }
+
+//     private static void loginMenu() {
+//         System.out.print("Enter Account Number: ");
+//         String accNo = sc.nextLine();
+//         Customer c = findCustomer(accNo);
+
+//         if (c == null) {
+//             System.out.println("No customer found with this account number!");
+//             return;
+//         }
+
+//         while (true) {
+//             System.out.println("\n===== Customer Menu (" + accNo + ") =====");
+//             System.out.println("1. Open Savings Account");
+//             System.out.println("2. Open Checking Account");
+//             System.out.println("3. Deposit");
+//             System.out.println("4. Withdraw");
+//             System.out.println("5. Transfer");
+//             System.out.println("6. Check Balance");
+//             System.out.println("7. Print Statement");
+//             System.out.println("8. Show Deductions");
+//             System.out.println("9. Back to Main Menu");
+//             System.out.print("Enter choice: ");
+//             int choice = sc.nextInt();
+
+//             switch (choice) {
+//                 case 1:
+//                     System.out.print("Initial Deposit: ");
+//                     c.openSavingsAccount(sc.nextDouble());
+//                     break;
+//                 case 2:
+//                     System.out.print("Initial Deposit: ");
+//                     c.openCheckingAccount(sc.nextDouble());
+//                     break;
+//                 case 3:
+//                     depositMenu(c); break;
+//                 case 4:
+//                     withdrawMenu(c); break;
+//                 case 5:
+//                     transferMenu(c); break;
+//                 case 6:
+//                     if (c.getSavingsAccount() != null) c.getSavingsAccount().checkBalance();
+//                     if (c.getCheckingAccount() != null) c.getCheckingAccount().checkBalance();
+//                     break;
+//                 case 7:
+//                     if (c.getSavingsAccount() != null) c.getSavingsAccount().printStatement();
+//                     if (c.getCheckingAccount() != null) c.getCheckingAccount().printStatement();
+//                     break;
+//                 case 8:
+//                     if (c.getSavingsAccount() != null) c.getSavingsAccount().displayAllDeductions();
+//                     if (c.getCheckingAccount() != null) c.getCheckingAccount().displayAllDeductions();
+//                     break;
+//                 case 9: return;
+//                 default: System.out.println("Invalid choice!");
+//             }
+//         }
+//     }
+
+//     private static void depositMenu(Customer c) {
+//         System.out.println("Deposit into: 1. Savings  2. Checking");
+//         int accType = sc.nextInt();
+//         System.out.print("Enter Amount: ");
+//         double amount = sc.nextDouble();
+
+//         if (accType == 1 && c.getSavingsAccount() != null)
+//             c.getSavingsAccount().makeDeposit(amount);
+//         else if (accType == 2 && c.getCheckingAccount() != null)
+//             c.getCheckingAccount().makeDeposit(amount);
+//         else
+//             System.out.println("Invalid choice or account not opened.");
+//     }
+
+//     private static void withdrawMenu(Customer c) {
+//         System.out.println("Withdraw from: 1. Savings  2. Checking");
+//         int accType = sc.nextInt();
+//         System.out.print("Enter Amount: ");
+//         double amount = sc.nextDouble();
+
+//         if (accType == 1 && c.getSavingsAccount() != null)
+//             c.getSavingsAccount().makeWithdrawal(amount);
+//         else if (accType == 2 && c.getCheckingAccount() != null)
+//             c.getCheckingAccount().makeWithdrawal(amount);
+//         else
+//             System.out.println("Invalid choice or account not opened.");
+//     }
+
+//     private static void transferMenu(Customer c) {
+//         System.out.print("Enter Receiver Account Number: ");
+//         sc.nextLine(); // consume newline
+//         String recvAccNo = sc.nextLine();
+//         Customer receiver = findCustomer(recvAccNo);
+
+//         if (receiver == null) {
+//             System.out.println("Receiver not found!");
+//             return;
+//         }
+
+//         System.out.println("Transfer from: 1. Savings  2. Checking");
+//         int fromType = sc.nextInt();
+//         System.out.println("Transfer to: 1. Savings  2. Checking");
+//         int toType = sc.nextInt();
+//         System.out.print("Enter Amount: ");
+//         double amount = sc.nextDouble();
+
+//         Account from = (fromType == 1) ? c.getSavingsAccount() : c.getCheckingAccount();
+//         Account to = (toType == 1) ? receiver.getSavingsAccount() : receiver.getCheckingAccount();
+
+//         if (from != null && to != null) {
+//             from.transferAmount(to, amount);
+//         } else {
+//             System.out.println("One of the accounts does not exist!");
+//         }
+//     }
+
+//     private static void setInterestRate() {
+//         System.out.print("Enter new Interest Rate (%): ");
+//         double rate = sc.nextDouble();
+//         SavingsAccount.setInterestRate(rate);
+//         System.out.println("Interest Rate updated to " + rate + "% for all Savings Accounts.");
+//     }
+
+//     private static void displayAllCustomers() {
+//         for (Customer c : customers) {
+//             c.displayCustomerInfo();
+//             if (c.getSavingsAccount() != null) c.getSavingsAccount().checkBalance();
+//             if (c.getCheckingAccount() != null) c.getCheckingAccount().checkBalance();
+//         }
+//     }
+
+//     private static Customer findCustomer(String accNo) {
+//         for (Customer c : customers) {
+//             if (c.getAccountNumber().equals(accNo)) return c;
+//         }
+//         return null;
+//     }
+// }
+// // Note: This code is a simplified simulation of a banking system for educational purposes only.
